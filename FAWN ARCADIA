@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAWN Arcadia Weather Report</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: #f7f9fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="weather-card" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl w-full max-w-md transform transition duration-500 hover:shadow-xl hover:scale-[1.01] border-t-8 border-green-500">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2 flex items-center">
+            FAWN Arcadia
+            <svg class="w-6 h-6 ml-2 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l-.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 4.95a1 1 0 011.414 0l.707.707a1 1 0 11-1.414 1.414L5.05 6.364a1 1 0 010-1.414zm-.707 7.072l-.707.707a1 1 0 001.414 1.414l.707-.707a1 1 0 00-1.414-1.414z" clip-rule="evenodd"></path></svg>
+        </h1>
+        <p class="text-sm text-gray-500 mb-6">Florida Automated Weather Network (Station 490)</p>
+        <div id="loading" class="text-center py-4 text-blue-600">
+            <svg class="animate-spin h-5 w-5 mr-3 inline-block" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            Fetching current observations...
+        </div>
+        <div id="error-message" class="hidden text-center py-4 text-red-600 font-medium border-l-4 border-red-500 pl-4 bg-red-50 rounded">
+            Could not load weather data. Please check the API source and your network connection.
+        </div>
+        <div id="data-container" class="space-y-4 hidden">
+            <div class="flex justify-between items-center text-gray-600 text-sm border-b pb-2">
+                <span class="font-semibold">Last Updated:</span>
+                <span id="last-updated" class="text-gray-800 font-medium">--</span>
+            </div>
+            <div class="flex justify-between items-center bg-blue-50 p-3 rounded-lg">
+                <span class="font-bold text-lg text-blue-800 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    Air Temperature (6 ft)
+                </span>
+                <span id="air-temp" class="text-2xl font-extrabold text-blue-800">--</span>
+            </div>
+            <div class="flex justify-between items-center border-b pb-2">
+                <span class="text-gray-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4 4 1.79 4 4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16c0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4 4 1.79 4 4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8c0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4 4 1.79 4 4z"></path></svg>
+                    Relative Humidity
+                </span>
+                <span id="rel-hum" class="font-semibold text-gray-800">--</span>
+            </div>
+            <div class="flex justify-between items-center border-b pb-2">
+                <span class="text-gray-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Wind Speed (30 ft)
+                </span>
+                <span id="wind-speed" class="font-semibold text-gray-800">--</span>
+            </div>
+            <div class="flex justify-between items-center border-b pb-2">
+                <span class="text-gray-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21V19"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17l4 4 4-4"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7l-4-4-4 4"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364l.707-.707M18.364 5.636l-.707.707M5.636 5.636l.707.707M18.364 18.364l-.707-.707"></path></svg>
+                    Rainfall
+                </span>
+                <span id="rainfall" class="font-semibold text-gray-800">--</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-gray-600 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10H4M14 14H4M14 18H4M17 12h-3v-2l5-5 5 5v2h-3"></path></svg>
+                    Soil Temp (-4 in)
+                </span>
+                <span id="soil-temp" class="font-semibold text-gray-800">--</span>
+            </div>
+        </div>
+    </div>
+    <script>
+        const FAWN_TARGET_URL = 'https://fawn.ifas.ufl.edu/controller.php/today/obs/490;json';
+        const FAWN_API_URL = `https://api.allorigins.win/get?url=${encodeURIComponent(FAWN_TARGET_URL)}`;
+        const MAX_RETRIES = 5;
+        const INITIAL_DELAY = 1500;
+        const loadingElement = document.getElementById('loading');
+        const errorMessageElement = document.getElementById('error-message');
+        const dataContainer = document.getElementById('data-container');
+        const toCelsius = (fahrenheit) => {
+            if (typeof fahrenheit !== 'number' || isNaN(fahrenheit)) return '---';
+            return ((fahrenheit - 32) * 5 / 9).toFixed(1);
+        };
+        const toKmph = (mph) => {
+            if (typeof mph !== 'number' || isNaN(mph)) return '---';
+            return (mph * 1.60934).toFixed(1);
+        };
+        const formatUpdateTime = (dateString) => {
+            try {
+                const date = new Date(dateString.replace(' ', 'T') + 'Z'); 
+                return date.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                }) + ' ' + date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                console.error("[FAWN] Error formatting date:", e);
+                return 'N/A';
+            }
+        };
+        const displayData = (latestObservation) => {
+            if (!latestObservation) {
+                console.error("[FAWN] No observation data found.");
+                throw new Error("Invalid or empty observation data.");
+            }
+            // Air Temperature (6 ft)
+            const tempF = parseFloat(latestObservation.air_temp);
+            const airTempDisplay = isNaN(tempF) 
+                ? "---" 
+                : `${tempF.toFixed(1)}°F / ${toCelsius(tempF)}°C`;
+            document.getElementById('air-temp').textContent = airTempDisplay;
+            // Relative Humidity
+            const relHum = parseFloat(latestObservation.rel_hum);
+            document.getElementById('rel-hum').textContent = isNaN(relHum) ? "---" : `${relHum.toFixed(0)}%`;
+            // Wind Speed (30 ft)
+            const windMph = parseFloat(latestObservation.wind_speed_30_ft);
+            const windKmph = toKmph(windMph);
+            const windSpeedDisplay = isNaN(windMph) 
+                ? "---" 
+                : `${windMph.toFixed(1)} mph / ${windKmph} km/h`;
+            document.getElementById('wind-speed').textContent = windSpeedDisplay;
+            // Rainfall (15-minute accumulation)
+            const rawRainfall = parseFloat(latestObservation.rain_15_min);
+            const rainfallIn = isNaN(rawRainfall) ? 0 : rawRainfall;
+            const rainfallDisplay = isNaN(rawRainfall) 
+                ? "---" 
+                : `${rainfallIn.toFixed(2)} in (15 min)`;
+            document.getElementById('rainfall').textContent = rainfallDisplay;
+            // Soil Temperature (-4 in)
+            const soilTempF = parseFloat(latestObservation.soil_temp_4_in);
+            const soilTempC = toCelsius(soilTempF);
+            const soilTempDisplay = isNaN(soilTempF) 
+                ? "---" 
+                : `${soilTempF.toFixed(1)}°F / ${soilTempC}°C`;
+            document.getElementById('soil-temp').textContent = soilTempDisplay;
+            // Update time
+            document.getElementById('last-updated').textContent = formatUpdateTime(latestObservation.date + ' ' + latestObservation.time);
+            dataContainer.classList.remove('hidden');
+            loadingElement.classList.add('hidden');
+            errorMessageElement.classList.add('hidden');
+        };
+        const fetchWeatherWithRetry = async (attempt = 1) => {
+            try {
+                const response = await fetch(FAWN_API_URL, { cache: 'no-cache' });
+                if (!response.ok) {
+                    throw new Error(`Proxy HTTP error! status: ${response.status}`);
+                }
+                const proxyResponse = await response.json();
+                if (!proxyResponse.contents || typeof proxyResponse.contents !== 'string') {
+                    throw new Error("Proxy response is missing content or content is not a string.");
+                }
+                const data = JSON.parse(proxyResponse.contents);
+                if (data && data.length > 0) {
+                    const latestObservation = data[data.length - 1];
+                    displayData(latestObservation);
+                } else {
+                    throw new Error("No observations found in the API response.");
+                }
+            } catch (error) {
+                if (attempt < MAX_RETRIES) {
+                    const delay = INITIAL_DELAY * Math.pow(2, attempt - 1);
+                    setTimeout(() => fetchWeatherWithRetry(attempt + 1), delay);
+                } else {
+                    loadingElement.classList.add('hidden');
+                    errorMessageElement.classList.remove('hidden');
+                }
+            }
+        };
+        window.onload = fetchWeatherWithRetry;
+    </script>
+</body>
+</html>
